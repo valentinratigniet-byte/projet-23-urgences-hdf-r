@@ -22,6 +22,48 @@ Hauts-de-France.
 | Exploration | [Application Shiny](https://valentinratigniet-byte.github.io/projet-23-urgences-hdf-r/app/) : courbes et taux de recours par département et par période, services SAE filtrables, qualité de chaque établissement simulé |
 | Restitution | [Note d'une page en PDF](https://valentinratigniet-byte.github.io/projet-23-urgences-hdf-r/note_ars.pdf) : 3 constats chiffrés, 1 limite, 1 recommandation |
 
+## Méthodologie : la démarche, étape par étape
+
+**1. Bloquer le traitement si une source change de forme.** Chaque source est contrôlée dès son chargement
+(`R/donnees.R`) : colonnes attendues, 5 départements présents, calendrier 2017-2023 complet, aucun doublon,
+aucun volume négatif, populations plausibles. Un contrôle qui échoue arrête tout : mieux vaut aucun rapport
+qu'un rapport faux sans le savoir.
+
+**2. Comparer à périmètre constant.** La série « France » ne garde que les 93 départements couverts sur toute la
+période. Sans cette précaution, l'arrivée de La Réunion (2018) ou de la Guyane (2020) aurait créé une fausse
+hausse nationale.
+
+**3. Rapporter les volumes à la population.** Un département plus peuplé a plus de passages : le taux de recours
+(passages pour 10 000 habitants, population INSEE de chaque année) permet de comparer. C'est lui qui montre que
+la hausse du Pas-de-Calais (+8,1 %) part du taux le plus bas de la région en 2019 : un rattrapage en partie.
+
+**4. Mesurer la saisonnalité par des indices simples.** Moyenne d'un lundi (ou d'un mois) divisée par la moyenne
+de toutes les journées du département : 1 = journée moyenne. Les journées de pic sont celles au-dessus du 99e
+centile de leur département. Les épidémies (ODISSE) sont rapprochées des passages par semaine, et présentées
+comme une corrélation, pas comme une cause.
+
+**5. Recouper deux sources indépendantes.** La somme des passages déclarés par les 64 services de la SAE retrouve
+le total DREES à 1 passage près par département. Le même rapprochement révèle que 22 services ne déclarent pas
+leurs hospitalisations : l'indicateur est donc calculé sur les 42 autres, et l'exclusion est publiée.
+
+**6. Prouver que le contrôle qualité trouve ce qu'il doit trouver.** Les RPU réels sont confidentiels : je simule
+un extrait au vrai format national, sur le vrai profil quotidien 2023, et j'y injecte 15 types de défauts, chacun
+inscrit dans un catalogue. Les 15 contrôles doivent retrouver exactement les 24 757 défauts injectés, ni plus ni
+moins : c'est ce test qui a révélé deux bugs dans le générateur et le piège du passage à l'heure d'hiver.
+
+**7. Noter chaque établissement sur 4 dimensions lisibles.** Exhaustivité (jours transmis), complétude (5 champs
+clés renseignés), cohérence (passages sans contradiction entre champs, comptés une seule fois même s'ils cumulent
+plusieurs défauts) et diagnostic exploitable. Le score est leur moyenne simple : un établissement voit tout de
+suite ce qui le pénalise, et le rapport lui liste les passages à corriger.
+
+**8. Restituer selon le lecteur.** Panorama et rapports par département pour l'analyse, rapport par établissement
+pour les équipes de terrain, une note d'une page pour l'ARS. Tous sont paramétrés (R Markdown) et recalculés par
+la CI : aucun chiffre n'est recopié à la main.
+
+**Ce que j'ai écarté et pourquoi :** lire une journée isolée (les volumes journaliers sont estimés), un score
+pondéré (des poids arbitraires seraient plus difficiles à défendre devant un établissement), corriger les
+déplacements de patients entre départements (aucune donnée publique ne le permet ; c'est écrit dans les limites).
+
 ## Résultats (données réelles DREES)
 
 | Constat | Chiffre |
